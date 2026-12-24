@@ -1,0 +1,16 @@
+{
+ "kit": {"theme": "cyan"},
+ "qlinkGroups": "rows",
+ "style": {"background": "ff0a0d08", "text": "fff2f6e8", "muted": "ffa3ad90", "accent": "ffc3d94e"},
+ "pages": [
+  {"name": "MAIN", "background": "page.png",
+   "controls": [
+    {"param": "Volume", "widget": "knob"}, {"param": "Blend", "widget": "knob"},
+    {"param": "Tone", "widget": "knob"}, {"param": "Sustain", "widget": "knob"},
+    {"param": "Gate", "widget": "knob"}, {"param": "HPF", "widget": "knob"},
+    {"param": "LPF", "widget": "knob"}, {"param": "Crossover", "widget": "switch"},
+    {"param": "Input", "widget": "knob", "polarity": "bipolar"}, {"param": "Voice", "widget": "switch"},
+    {"param": "Mids", "widget": "knob"}
+   ]}
+ ]
+}

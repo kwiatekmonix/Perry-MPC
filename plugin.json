@@ -1,0 +1,29 @@
+{
+  "name": "Perry",
+  "manufacturer": "Ml Dean",
+  "version": "1.2.1",
+  "sdk-version": "1.2",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "MiEU",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "shortName": "Perry",
+  "knobs": [
+    { "parameter": 3, "label": "Sustain" },
+    { "parameter": 2, "label": "Tone" },
+    { "parameter": 1, "label": "Blend" }
+  ],
+  "shiftKnobs": [
+    { "parameter": 0, "label": "Volume" },
+    { "parameter": 5, "label": "HPF" },
+    { "parameter": 6, "label": "LPF" }
+  ],
+  "file32": "VST/perry-arm32.so",
+  "file64": "VST/perry-arm64.so",
+  "description": "Perry: a bass fuzz with clean blend, crossover and noise gate.",
+  "author": "Ml Dean",
+  "url": "",
+  "license": "MIT"
+}
