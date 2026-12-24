@@ -38,7 +38,7 @@ Bas → Input → ┬─ czysty (przy Crossover: LPF) ────────�
 
 ## Ustawienia na start
 
-- **D-beat w miksie (domyślne):** Blend 2, Tone 2, Sustain 1, Mids 3.
+- **Ustawienia domyślne:** Blend 2, Tone 2, Sustain 1, Mids 3.
 - **Sam fuzz:** Blend 10, Sustain 5, Tone 5.
 - **Środek do przodu:** Mids 7 do 10. Najlepiej to słychać przy wysokim Blend.
 - **Czysty dół, fuzz na górze:** Crossover On, HPF i LPF na 250 Hz.
