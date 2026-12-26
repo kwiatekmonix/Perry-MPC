@@ -1,10 +1,10 @@
-# Perry 1.2.1 — instrukcja obsługi
+# Perry 1.3.0 — instrukcja obsługi
 
 Perry to fuzz do basu z domieszką czystego sygnału, crossoverem i bramką. Sam fuzz jest policzony ze schematu układu na dwóch wzmacniaczach operacyjnych z końca lat 70.
 
 ## Instalacja
 
-1. Rozpakuj `release/Perry_1.2.1_MPC.zip` i skopiuj folder `Ml Dean - VST - Perry` do `VST2 Plugins` na dysku MPC.
+1. Rozpakuj `release/Perry_1.3.0_MPC.zip` i skopiuj folder `Ml Dean - VST - Perry` do `VST2 Plugins` na dysku MPC.
 2. W Preferences → Enhancements włącz **Enable Enhancements** i **External Plugin Support**.
 3. Zrestartuj MPC.
 4. Dodaj Perry w slocie **Insert**, z grupy **External Plugins**.
@@ -33,6 +33,7 @@ Bas → Input → ┬─ czysty (przy Crossover: LPF) ────────�
 | Input | -24 do +24 dB | -2 dB | Dopasowanie poziomu; dla basu aktywnego około -10 |
 | Voice | Original / Bass | Bass | Original to układ jak na schemacie (gitarowy); Bass ma więcej dołu i mniej bzyczenia |
 | Mids | 0 do 10 | 3 | Więcej środka, mniej subbasu i góry (tylko fuzz) |
+| Auto Focus | Off / On | Off | Przenosi fuzz w dół pasma, mniej „szumu” w środku i górze. Im mniejszy Blend, tym niżej siedzi przester |
 
 **Q-Linki:** Sustain, Tone, Blend. Z Shift: Volume, HPF, LPF.
 

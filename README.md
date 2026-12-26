@@ -1,6 +1,6 @@
 # Perry
 
-**[Paczka do instalacji](release/Perry_1.2.1_MPC.zip)** · **[Instrukcja obsługi (PL)](INSTRUKCJA.md)** · MIT
+**[Paczka do instalacji](release/Perry_1.3.0_MPC.zip)** · **[Instrukcja obsługi (PL)](INSTRUKCJA.md)** · MIT
 Bass fuzz with clean blend, crossover and noise gate, for the Akai MPC (insert effect). By Ml Dean.
 
 ![screen](screen.png)
@@ -18,6 +18,7 @@ Bass fuzz with clean blend, crossover and noise gate, for the Akai MPC (insert e
 | Input | -24..+24 dB, to match your source (-10 = active bass pad) |
 | Voice | Original = the circuit as drawn (made for guitar); Bass = more weight, lower resonance, less fizz |
 | Mids | 0 = the circuit as it is; higher brings up the mids, takes away sub bass and fizz (fuzz only) |
+| Auto Focus | Off (default) / On: moves the fuzz towards the low end, less fizz; the lower the Blend, the lower it sits |
 
 The fuzz is computed from a published replica schematic of a late 1970s dual op-amp fuzz circuit.
 `Mids` was fitted by measurement to a recording of a mid-forward digital take on the same fuzz.

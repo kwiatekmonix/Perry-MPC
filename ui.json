@@ -10,7 +10,7 @@
     {"param": "Gate", "widget": "knob"}, {"param": "HPF", "widget": "knob"},
     {"param": "LPF", "widget": "knob"}, {"param": "Crossover", "widget": "switch"},
     {"param": "Input", "widget": "knob", "polarity": "bipolar"}, {"param": "Voice", "widget": "switch"},
-    {"param": "Mids", "widget": "knob"}
+    {"param": "Mids", "widget": "knob"}, {"param": "Auto Focus", "widget": "switch"}
    ]}
  ]
 }

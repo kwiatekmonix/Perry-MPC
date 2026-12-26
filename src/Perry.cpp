@@ -5,6 +5,10 @@
 //   inverting input stage -> Sallen-Key low-pass with gain -> sustain pot ->
 //   diode clipper -> passive tone stack -> volume
 // Around it: clean blend, switchable crossover and a noise gate.
+//
+// "Auto Focus" spreads the fuzz towards the low end: two high shelves cut ahead
+// of and behind the fuzz, plus a low shelf. The less Blend, the lower the fuzz
+// sits; with more Blend it moves back up.
 
 #include "mpc_plugin.h"
 
@@ -13,7 +17,7 @@
 
 namespace {
 
-enum ParamIndex { kVolume = 0, kBlend, kTone, kSustain, kGate, kHpf, kLpf, kXover, kInput, kVoice, kMids, kNumParams };
+enum ParamIndex { kVolume = 0, kBlend, kTone, kSustain, kGate, kHpf, kLpf, kXover, kInput, kVoice, kMids, kFocus, kNumParams };
 
 constexpr int    kOS    = 4;
 constexpr int    kTaps  = 16;
@@ -170,7 +174,7 @@ struct ToneStack
 
 struct Channel
 {
-    Biquad xhp, xlp, hp1, hp5, lp6, top, low, mid, mLo, mPeak, mHi;
+    Biquad fPre, fPost, fLow, xhp, xlp, hp1, hp5, lp6, top, low, mid, mLo, mPeak, mHi;
     double sk2 = 0, sk3 = 0;                  // Sallen-Key capacitor memory
     float h7 = 0, h8 = 0, h9 = 0;             // tone stack capacitor memory
     float up[2 * kTaps] = {}, down[2 * kFir] = {}, dry[kDelay] = {};
@@ -195,6 +199,7 @@ public:
         addParam(mpc::floatParam("input",   "Input", -24.0f, 24.0f, -2.0f, "dB", 1));
         addParam(mpc::choiceParam("voice",  "Voice", {"Original", "Bass"}, 1));
         addParam(mpc::floatParam("mids",   "Mids",    0.0f, 10.0f, 3.0f, "", 1));
+        addParam(mpc::boolParam ("focus",  "Auto Focus", false));
         diodes_.build();
         buildFir();
     }
@@ -223,6 +228,9 @@ public:
         hpf_ = lpf_ = -1;
         updateFilters();
         setVoice(getInt(kVoice));
+        focus_ = getBool(kFocus);
+        amount_ = -1;
+        updateFocus();
         mids_ = midsT_;
         updateMids();
     }
@@ -281,6 +289,13 @@ public:
             level_ += 0.25f * (levelT_ - level_);
             blend_ += 0.25f * (blendT_ - blend_);
             const float dl = (level_ - l0) / n, db = (blend_ - b0) / n;
+            if (getBool(kFocus) != focus_)
+            {
+                focus_ = !focus_;
+                amount_ = -1;
+                for (Channel& c : ch_) { c.fPre.z1 = c.fPre.z2 = c.fPost.z1 = c.fPost.z2 = c.fLow.z1 = c.fLow.z2 = 0; }
+            }
+            updateFocus();
 
             const bool once = mono && same_;
             for (int c = 0; c < (once ? 1 : nch); ++c)
@@ -319,6 +334,22 @@ private:
             c.mHi.highShelf(2470.0, -10.0 * mids_, fs_);
         }
         midGain_ = std::pow(10.0f, kMidTrim * mids_ / 20.0f);
+    }
+
+    // Auto Focus: Blend 2 or less = lowest, Blend 10 = highest, in between a straight line.
+    void updateFocus()
+    {
+        if (!focus_) return;
+        const float k = mpc::clamp((blend_ - 0.2f) / 0.8f, 0.0f, 1.0f);
+        if (std::fabs(k - amount_) < 0.002f) return;
+        amount_ = k;
+        const double f = fs_ * kOS;
+        for (Channel& c : ch_)
+        {
+            c.fPre.highShelf(300.0, -(18.0 - 6.0 * k), f);
+            c.fPost.highShelf(1200.0, -(12.0 - 3.0 * k), f);
+            c.fLow.lowShelf(200.0, 4.0 - 4.0 * k, f);
+        }
     }
 
     void setVoice(int index)
@@ -381,6 +412,7 @@ private:
         const float thev = (float)(rb / (Rsus + R8));
         const float toCurrent = (float)(1.0 / (rt * rb / (Rsus + R8) + R9));
         const ToneStack& t = stack_;
+        const bool focus = focus_;
 
         for (int i = 0; i < n; ++i)
         {
@@ -395,7 +427,9 @@ private:
                 if (xover) x = hi;
 
                 // stage 1
-                const float v1 = -mpc::clamp(kGain1 * s.hp1.run(x), -kRail, kRail);
+                float pre = s.hp1.run(x);
+                if (focus) pre = s.fPre.run(pre);
+                const float v1 = -mpc::clamp(kGain1 * pre, -kRail, kRail);
 
                 // stage 2: Sallen-Key with the op-amp rails inside the loop
                 const double beta = R5 * s.sk2;
@@ -421,7 +455,9 @@ private:
                 s.h9 = 2 * t.g9 * vl - s.h9;
 
                 s.downPos = s.downPos ? s.downPos - 1 : kFir - 1;
-                s.down[s.downPos] = s.down[s.downPos + kFir] = v_->topLp > 0 ? s.mid.run(s.low.run(s.top.run(vw))) : vw;
+                float post = v_->topLp > 0 ? s.mid.run(s.low.run(s.top.run(vw))) : vw;
+                if (focus) post = s.fLow.run(s.fPost.run(post));
+                s.down[s.downPos] = s.down[s.downPos + kFir] = post;
             }
             float y = 0;
             const float* z = s.down + s.downPos;
@@ -436,7 +472,7 @@ private:
         info.name         = "Perry";
         info.vendor       = "Ml Dean";
         info.uniqueId     = MPC_FOURCC('M', 'i', 'E', 'U');
-        info.version      = 1210;
+        info.version      = 1300;
         info.isInstrument = false;
         info.numInputs    = 2;
         info.numOutputs   = 2;
@@ -457,6 +493,8 @@ private:
     unsigned tick_ = 0;
     bool same_ = true;
     float mids_ = 0, midsT_ = 0, midGain_ = 1;
+    bool focus_ = false;
+    float amount_ = -1;
 };
 
 MPC_PLUGIN_ENTRY(Perry)
