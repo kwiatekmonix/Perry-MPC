@@ -1,6 +1,6 @@
 # Perry
 
-**[Paczka do instalacji](release/Perry_1.3.0_MPC.zip)** · **[Instrukcja obsługi (PL)](INSTRUKCJA.md)** · MIT
+**[Paczka do instalacji na MPC](release/Perry_1.3.0_MPC.zip)** · **[Paczka DAW (Windows, Linux)](release/Perry_1.3.0_DAW.zip)** · **[Instrukcja obsługi (PL)](INSTRUKCJA.md)** · MIT
 Bass fuzz with clean blend, crossover and noise gate, for the Akai MPC (insert effect). By Ml Dean.
 
 ![screen](screen.png)
